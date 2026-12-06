@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+# sigmaos-fs — filesystem manager for SigmaOS.
+# Mount inspection, fsck scheduling hints, mount/unmount helpers.
+# Inspired by GNOME Disks and Debian's mount/fstab tooling.
+#
+# Commands:
+#   sigmaos-fs list [PATH]      Show mounts (optionally under PATH)
+#   sigmaos-fs info PATH        Filesystem details for PATH
+#   sigmaos-fs check PATH       Report fsck state and suggest command
+#   sigmaos-fs mount UNIT       Mount a fstab/systemd unit (needs root)
+#   sigmaos-fs unmount UNIT     Unmount a unit
+#   -h, --help                  Show this help
+#
+# Exit code: 0 ok, 1 usage error, 2 tools missing.
+
+set -u
+PROG="sigmaos-fs"
+SUDO="${SIGMAOS_SUDO:-sudo}"
+SYSTEMCTL="${SIGMAOS_FS_SYSTEMCTL:-systemctl}"
+
+usage() {
+    cat <<EOF
+Usage: $PROG <command> [args]
+
+  list [PATH]     Show mounted filesystems (filtered to PATH if given)
+  info PATH       Show filesystem type/options/source for PATH
+  check PATH      Show fsck state + suggested fsck command
+  mount UNIT      Mount via systemctl (e.g. .mount unit name)
+  unmount UNIT    Unmount via systemctl
+  -h, --help      Show this help
+EOF
+}
+
+cmd_list() {
+    if [[ -n "${1:-}" ]]; then
+        findmnt -R "$1" -o TARGET,SOURCE,FSTYPE,SIZE,USE%,OPTIONS 2>/dev/null || \
+            { echo "$PROG: nothing mounted at $1" >&2; return 1; }
+    else
+        findmnt -o TARGET,SOURCE,FSTYPE,SIZE,USE% | grep -vE ' (proc|sysfs|devpts|tmpfs|cgroup2?|securityfs|debugfs|tracefs|configfs|fusectl|pstore|bpf|hugetlbfs|mqueue|ramfs|autofs|binfmt_misc|nsfs|efivarfs|overlay|squashfs) ' | head -30
+    fi
+}
+
+cmd_info() {
+    local path="${1:-}"
+    [[ -z "$path" ]] && { echo "Usage: $PROG info PATH" >&2; return 1; }
+    findmnt -T "$path" -o TARGET,SOURCE,FSTYPE,UUID,PARTUUID,OPTIONS,AVAIL,USE% 2>/dev/null || \
+        { echo "$PROG: nothing mounted covering $path" >&2; return 1; }
+}
+
+cmd_check() {
+    local path="${1:-}"
+    [[ -z "$path" ]] && { echo "Usage: $PROG check PATH" >&2; return 1; }
+    local src fstype
+    read -r _ src fstype _ <<< "$(findmnt -T "$path" -n -o SOURCE,FSTYPE 2>/dev/null | head -1)"
+    [[ -z "$fstype" ]] && { echo "$PROG: nothing mounted at $path" >&2; return 1; }
+    echo "Filesystem: $fstype on $src"
+    case "$fstype" in
+        ext4|ext3|ext2) echo "Suggested: sudo fsck -f -C0 $src (unmounted only)" ;;
+        btrfs)          echo "Suggested: sudo btrfs scrub start -Bd $src (online scrub)" ;;
+        xfs)            echo "Suggested: sudo xfs_repair -n $src (dry-run, unmounted)" ;;
+        f2fs)           echo "Suggested: sudo fsck.f2fs -a $src" ;;
+        vfat|exfat|ntfs|ntfs3)
+                        echo "Suggested: sudo fsck.$fstype -a $src (unmounted only)" ;;
+        *)              echo "No known fsck tool for '$fstype'" ;;
+    esac
+    echo
+    echo "== fstab entry =="
+    grep -F "$src" /etc/fstab 2>/dev/null | sed 's/^/  /' || echo "  (not in fstab)"
+}
+
+cmd_mount_unit() {
+    local unit="${1:-}"
+    [[ -z "$unit" ]] && { echo "Usage: $PROG mount UNIT" >&2; return 1; }
+    command -v "$SYSTEMCTL" >/dev/null 2>&1 || { echo "$PROG: systemctl not found" >&2; return 2; }
+    "$SUDO" "$SYSTEMCTL" start "$unit" && echo "Mounted $unit"
+}
+
+cmd_unmount_unit() {
+    local unit="${1:-}"
+    [[ -z "$unit" ]] && { echo "Usage: $PROG unmount UNIT" >&2; return 1; }
+    command -v "$SYSTEMCTL" >/dev/null 2>&1 || { echo "$PROG: systemctl not found" >&2; return 2; }
+    "$SUDO" "$SYSTEMCTL" stop "$unit" && echo "Unmounted $unit"
+}
+
+case "${1:-list}" in
+    list|"")   cmd_list "$@" ;;
+    info)      shift; cmd_info "$@" ;;
+    check)     shift; cmd_check "$@" ;;
+    mount)     shift; cmd_mount_unit "$@" ;;
+    unmount)   shift; cmd_unmount_unit "$@" ;;
+    -h|--help|help) usage; exit 0 ;;
+    *) echo "$PROG: unknown command: $1" >&2; usage >&2; exit 1 ;;
+esac
