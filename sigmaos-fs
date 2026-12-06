@@ -83,7 +83,8 @@ cmd_unmount_unit() {
 }
 
 case "${1:-list}" in
-    list|"")   cmd_list "$@" ;;
+    list)      shift; cmd_list "$@" ;;
+    "")        cmd_list ;;
     info)      shift; cmd_info "$@" ;;
     check)     shift; cmd_check "$@" ;;
     mount)     shift; cmd_mount_unit "$@" ;;
