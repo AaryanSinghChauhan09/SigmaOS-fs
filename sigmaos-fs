@@ -32,7 +32,10 @@ EOF
 }
 
 cmd_list() {
-    if [[ -n "${1:-}" ]]; then
+    if [[ "${1:-}" == "--json" ]]; then
+        shift
+        findmnt -J ${1:+-R "$1"} -o TARGET,SOURCE,FSTYPE,SIZE,USE%,OPTIONS 2>/dev/null || return 1
+    elif [[ -n "${1:-}" ]]; then
         findmnt -R "$1" -o TARGET,SOURCE,FSTYPE,SIZE,USE%,OPTIONS 2>/dev/null || \
             { echo "$PROG: nothing mounted at $1" >&2; return 1; }
     else
@@ -42,6 +45,11 @@ cmd_list() {
 
 cmd_info() {
     local path="${1:-}"
+    [[ "${2:-}" == "--json" ]] && {
+        findmnt -T "$path" -J -o TARGET,SOURCE,FSTYPE,UUID,PARTUUID,OPTIONS,AVAIL,USE% 2>/dev/null || \
+            { echo "$PROG: nothing mounted covering $path" >&2; return 1; }
+        return
+    }
     [[ -z "$path" ]] && { echo "Usage: $PROG info PATH" >&2; return 1; }
     findmnt -T "$path" -o TARGET,SOURCE,FSTYPE,UUID,PARTUUID,OPTIONS,AVAIL,USE% 2>/dev/null || \
         { echo "$PROG: nothing mounted covering $path" >&2; return 1; }
