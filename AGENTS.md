@@ -23,3 +23,7 @@ bash -n sigmaos-fs
 - Fail-fast errors; secure defaults. Mutating commands require sudo or
   explicit confirmation; never bypass safety checks.
 - Component manifest: `COMPONENT.toml`. Interconnect: `tools-sigmaos.sh`.
+
+## Repository Skill
+
+- Read `.agents/skills/sigmaos-fs-maintenance/SKILL.md` before changing code, tests, manifests, or documentation.
