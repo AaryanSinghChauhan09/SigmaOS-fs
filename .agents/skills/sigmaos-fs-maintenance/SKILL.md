@@ -1,6 +1,6 @@
 ---
 name: sigmaos-fs-maintenance
-description: Maintain SigmaOS-fs (sigmaos): Filesystem manager — mount inspection, per-path fs info, fsck/scrub suggestions, systemd mount units.
+description: "Maintain SigmaOS-fs (sigmaos): Filesystem manager — mount inspection, per-path fs info, fsck/scrub suggestions, systemd mount units."
 ---
 
 # SigmaOS-fs Maintenance & Parity Skill
