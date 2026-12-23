@@ -20,7 +20,7 @@ Use this skill whenever modifying `SigmaOS-fs` code, tests, manifests, or docume
 | **Language** | rust |
 | **License** | GPL-3.0-or-later |
 | **Tier** | Tier 2 |
-| **Provides** | "sigmafs" |
+| **Provides** | "filesystem_management" |
 | **Depends on** | None declared |
 
 ## 2. Current Status
