@@ -8,6 +8,7 @@ kind = "system_tool"
 version = "0.1.0"
 format = "bash"
 id = "sigmaos-fs"
+language = "shell"
 license = "GPL-3.0-or-later"
 description = "Filesystem manager — mount inspection, per-path fs info, fsck/scrub suggestions, systemd mount units."
 
