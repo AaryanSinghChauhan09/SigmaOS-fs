@@ -27,9 +27,7 @@ bash -n clean; info verified on ext4 root
 ## Quick start
 
 ```sh
-cargo build --release
-cargo run --release -- --help
-# or install: cargo install --path .
+(no build recipe — see AGENTS.md)
 ```
 
 ```sh
@@ -44,10 +42,7 @@ cargo run --release -- --help
 ## Build & Test
 
 ```sh
-cargo build
-cargo test
-cargo clippy -- -D warnings
-cargo fmt --check
+(no build recipe — see AGENTS.md)
 ```
 
 ## Agent notes
