@@ -8,10 +8,10 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-fs
 - **Description:** Filesystem manager — mount inspection, per-path fs info, fsck/scrub suggestions, systemd mount units.
-- **Implementation:** Rust — 1 source file(s), ~50 LOC + 2 shell script(s), ~112 LOC + shell tool(s): `sigmaos-fs`
-- **Language:** rust · **Maturity:** Stable
+- **Implementation:** 2 shell script(s), ~112 LOC + shell tool(s): `sigmaos-fs`
+- **Language:** shell · **Maturity:** Stable
 - **Tests:** `tests/` present · **CI workflows:** 1
-- **Last commit:** docs: normalize provides formatting to generator convention (2026-12-22)
+- **Last commit:** chore(manifest): backfill language field (2026-12-23)
 - **Working tree:** clean
 
 ## Connection status
