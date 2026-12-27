@@ -2,8 +2,8 @@
 
 - **Description:** Filesystem manager — mount inspection, per-path fs info, fsck/scrub suggestions, systemd mount units.
 - **Kind:** system_tool
-- **Language:** Rust · **Maturity:** Stable
-- **Implementation:** Rust crate — 1 source file(s), ~50 non-empty LOC + shell tool(s): `sigmaos-fs`
+- **Language:** shell · **Maturity:** Stable
+- **Implementation:** shell tool(s): `sigmaos-fs`
 - **Tests:** `tests/` present
 - **Provides:** `filesystem_management`
 
@@ -27,10 +27,6 @@ bash -n clean; info verified on ext4 root
 ## Quick start
 
 ```sh
-(no build recipe — see AGENTS.md)
-```
-
-```sh
 ./sigmaos-fs --help
 ```
 
@@ -42,7 +38,8 @@ bash -n clean; info verified on ext4 root
 ## Build & Test
 
 ```sh
-(no build recipe — see AGENTS.md)
+bash -n sigmaos-fs
+./sigmaos-fs
 ```
 
 ## Agent notes
